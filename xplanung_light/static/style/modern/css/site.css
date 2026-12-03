@@ -28,6 +28,7 @@ body {
     font-family: var(--font-sans);
     font-size: 0.9375rem;
     line-height: 1.6;
+    position: relative;              /* Referenz fuer das absolut gesetzte Wappen */
 }
 
 a { color: var(--color-primary); }
@@ -602,10 +603,25 @@ h3 {
 
 hr { border-color: var(--color-border); opacity: 1; }
 
-/* Kopfblock: Titel, Wappenbilder, Kommunen- und Datumszeile */
-body > center { margin: 0.25rem 0; }
+/* Kopfblock: Titel, Wappenbilder, Kommunen- und Datumszeile.
+   Der Block wird zum oberen Teil der Attributkarte: gleiche Breite,
+   Flaeche und Rand wie die Tabelle, damit Titel, Kommunen- und Datumszeile
+   innerhalb derselben Karte sitzen. */
+body > center {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 0.15rem 1.25rem;
+    background-color: var(--color-surface);
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+}
 
-body > center:first-of-type { margin-top: 1.5rem; }
+body > center:first-of-type {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+    border-radius: var(--radius) var(--radius) 0 0;
+}
 
 body > center img {
     border: 1px solid var(--color-border);
@@ -613,14 +629,31 @@ body > center img {
     box-shadow: var(--shadow-sm);
     background-color: var(--color-surface);
     object-fit: contain;
+    /* Wappen oben links in der Karte: das Bild wird in die Kartenecke
+       gesetzt (Body als Referenz; die Detailseite hat keine Navbar, die
+       Karte beginnt am Seitenanfang). Die Textzeilen daneben bekommen nur
+       dann Platz fuer das Bild, wenn ein Wappen vorhanden ist (:has).
+       Mehrere Wappen ruecken nebeneinander. */
+    position: absolute;
+    top: 1rem;                       /* Body-Box beginnt wegen Margin-Collapsing
+                                        bei 24 px; +16 px Karteninnenabstand */
+    left: calc(50% - 30rem + 1.25rem);
 }
+/* Nur ein Wappen (das der ersten Gemeinde) – weitere ausgeblendet */
+body > center img:nth-of-type(n+2) { display: none; }
+body:has(> center img) > center { padding-left: 10rem; }
+/* Unterster Textblock bekommt Bodenfreiheit, damit das 132 px hohe
+   Wappen nicht auf die Kartenzeile laeuft */
+body:has(> center img) > center:last-of-type { padding-bottom: 2.5rem; }
 
 /* Attributtabelle: zentrierte, breitbegrenzte Karte mit getoenter
-   Wertspalte gegenueber der Attributspalte */
+   Wertspalte gegenueber der Attributspalte. Der Kopfblock (siehe oben)
+   sitzt nahtlos auf – die Karte beginnt erst unter der Datumszeile. */
 body > table.table {
     max-width: 60rem;
-    margin: 1.25rem auto 2rem;
+    margin: 0 auto 2rem;
     border: 1px solid var(--color-border);
+    border-radius: 0 0 var(--radius) var(--radius);
 }
 
 body > table.table > tbody > tr > th[scope="row"] {
@@ -635,6 +668,45 @@ body > table.table td img {
     border: 1px solid var(--color-border);
     border-radius: 8px;
 }
+
+/* ── Detailseiten (BPlan/FPlan): die beiden Lagekarten nebeneinander ──
+   Die Attributtabelle wird zu einem Vier-Spalten-Raster umgebaut. Die
+   ersten beiden Zeilen sind im Template fest "Lage (Uebersicht)" und
+   "Lage (Detail)"; ihre Kopf- und Datenzellen gestapelt (Ueberschrift
+   ueber der Karte) und die Karten nebeneinander platziert, damit kein
+   Leerraum neben den Karten entsteht. Alle anderen Zeilen bleiben
+   einpaarig. display:contents an den Zeilen erhaelt die
+   Bootstrap-Zellformatierung, da deren Selektoren weiter auf den DOM-Baum
+   greifen. Verschachtelte Tabellen (Dokumente, Historie …) bleiben
+   unberuehrt (Kind-Kombinator). */
+body > table.table > tbody {
+    display: grid;
+    grid-template-columns: 24% 26% 24% 26%;
+}
+body > table.table > tbody > tr { display: contents; }
+body > table.table > tbody > tr > th[scope="row"] {
+    grid-column: 1;
+    width: auto;                     /* ersetzt die 34 % der Zweispalten-Optik */
+}
+body > table.table > tbody > tr > td { grid-column: 2 / -1; }
+body > table.table > tbody > tr > td[colspan] { grid-column: 1 / -1; }
+/* Ueberschrift und Karte gestapelt, die beiden Karten nebeneinander;
+   die uebrigen Zeilen auto-platzieren sich ab Zeile 3 darunter */
+body > table.table > tbody > tr:nth-child(1) > th { grid-column: 1 / 3; grid-row: 1; }
+body > table.table > tbody > tr:nth-child(1) > td { grid-column: 1 / 3; grid-row: 2; }
+body > table.table > tbody > tr:nth-child(2) > th { grid-column: 3 / 5; grid-row: 1; }
+body > table.table > tbody > tr:nth-child(2) > td { grid-column: 3 / 5; grid-row: 2; }
+/* Die Karten sind HTML-seitig 200x200 gesetzt; sie fuellen ihre Zelle bis
+   auf 70 % (gegenueber der vollen Breite um rund ein Drittel verkleinert) */
+body > table.table > tbody > tr > td img[width] {
+    width: 70%;
+    max-width: 320px;
+    height: auto;
+}
+
+/* Hinweis "Link zum Wappen der Gebietskoerperschaft ... fehlt" ist eine
+   Datenbank-Erinnerung fuer Verwaltungsleute, kein Endanwender-Inhalt */
+body > center p { display: none; }
 
 /* Verschachtelte Dokumenten-/Anlagetabellen: eigener Schatten und
    Randung innerhalb der Karte waeren Doppelrahmen */
