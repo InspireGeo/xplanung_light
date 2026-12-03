@@ -725,11 +725,14 @@ body > center p { display: none; }
     body > table.table > tbody {
         grid-template-columns: 40% 60%;
     }
+    /* Lagekarten: Ueberschrift ueber (nicht neben) der Karte – beide
+        Zellen der beiden Kartenzeilen laufen ueber die volle Breite,
+        die auto-Platzierung stapelt sie: Etikette, Karte, Etikette, Karte */
     body > table.table > tbody > tr:nth-child(1) > th,
     body > table.table > tbody > tr:nth-child(1) > td,
     body > table.table > tbody > tr:nth-child(2) > th,
     body > table.table > tbody > tr:nth-child(2) > td {
-        grid-column: auto;
+        grid-column: 1 / -1;
         grid-row: auto;
     }
     body > table.table > tbody > tr > td img[width] {
