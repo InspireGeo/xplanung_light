@@ -708,6 +708,35 @@ body > table.table > tbody > tr > td img[width] {
    Datenbank-Erinnerung fuer Verwaltungsleute, kein Endanwender-Inhalt */
 body > center p { display: none; }
 
+/* ── Detailseiten auf schmalen Bildschirmen (Telefon/Tablet) ──
+   Unterhalb der Bootstrap-Breite lg: Das Wappen fliesst wieder im
+   Textfluss (zentriert ueber den Angaben) statt absolut in der
+   Kartenecke – so verschwindet es auf schmalen Screens nicht hinter der
+   links ueberstehenden Berechnung. Die Attributtabelle faellt auf zwei
+   Spalten zurueck, damit die beiden Lagekarten untereinander stapeln. */
+@media (max-width: 991.98px) {
+    body > center img {
+        position: static;
+        display: block;
+        margin: 0.25rem auto 0.5rem;
+    }
+    body:has(> center img) > center { padding-left: 1.25rem; }
+    body:has(> center img) > center:last-of-type { padding-bottom: 0.15rem; }
+    body > table.table > tbody {
+        grid-template-columns: 40% 60%;
+    }
+    body > table.table > tbody > tr:nth-child(1) > th,
+    body > table.table > tbody > tr:nth-child(1) > td,
+    body > table.table > tbody > tr:nth-child(2) > th,
+    body > table.table > tbody > tr:nth-child(2) > td {
+        grid-column: auto;
+        grid-row: auto;
+    }
+    body > table.table > tbody > tr > td img[width] {
+        width: 100%;
+    }
+}
+
 /* Verschachtelte Dokumenten-/Anlagetabellen: eigener Schatten und
    Randung innerhalb der Karte waeren Doppelrahmen */
 .table .table {
